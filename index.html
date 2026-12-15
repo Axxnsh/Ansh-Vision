@@ -21,7 +21,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;will-change:transform;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 12px 28px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 12px 28px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel.flat{position:relative!important;transform:none!important;touch-action:auto;width:min(96vw,760px)!important;max-height:100%;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.panel.flat .scr{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
+.panel.flat .wbox{height:min(52vh,480px)}
+.panel.flat .pctl,.panel.flat .grab{display:none}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
@@ -33,12 +37,12 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
+button{touch-action:manipulation;font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
 button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
 button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
-.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
+.btn{touch-action:manipulation;display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
 .wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
 .wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
@@ -61,14 +65,15 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 #chip i.ok{background:#3dff9a}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
 #menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
-#menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
+#menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden],#flatLayer[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
-#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
+#flatLayer{pointer-events:auto;position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(156px,calc(env(safe-area-inset-bottom) + 146px))}
+#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:6}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
 #shot p{margin:0;color:#cdd5ea}
 .pctl{position:absolute;top:-92px;right:10px;display:flex;gap:12px}
 .pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
-#flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
+#flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px));z-index:4}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
 .app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
@@ -91,7 +96,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
-#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
+#toast{z-index:5;position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
 #start .card{max-width:440px;text-align:left}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
@@ -120,6 +125,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <button class="sw" data-act="col" data-c="#7dff6a" style="background:#7dff6a"></button>
     <button data-act="penMode" id="penB">✎ Free</button><button data-act="undo">Undo</button><button data-act="clearDraw">Clear</button><button data-act="exitMode">Done</button>
   </div>
+  <div id="flatLayer" hidden></div>
   <div class="tbar" id="flatBar" hidden><span style="align-self:center;padding:0 8px;font-weight:600">Touch mode: tap inside the player with your finger</span><button data-act="flatOff" class="kgo">Done</button></div>
   <div class="tbar" id="gameBar" hidden>
     <span id="score">0 · 60s</span><button data-act="exitMode">Quit game</button>
@@ -643,7 +649,13 @@ let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
-  play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
+  play: () => {
+    if (!yt().contentWindow) return;
+    yt().contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
+    const wasPlaying = ytState === 1;
+    ytCmd(wasPlaying ? 'pauseVideo' : 'playVideo');
+    if (!wasPlaying) setTimeout(() => { if (ytState !== 1) toast('Tap 👆 Touch to play/tap inside YouTube'); }, 700);
+  },
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
@@ -775,7 +787,7 @@ function twoHandScale(span){
 let touchDrag = false;
 document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,#menu,.tbar')) return;
+  if (flatO || e.target.closest('[data-act],input,iframe,#menu,.tbar,#flatLayer')) return;
   const p = e.target.closest('.panel');
   if (p) startDrag('panel', p._obj, e.clientX, e.clientY);
   else { const o = objAt(e.clientX, e.clientY); if (!o) return; startDrag('obj', o, e.clientX, e.clientY); }
@@ -1011,24 +1023,28 @@ function restoreLayout(){
   return true;
 }
 
-/* ---------- touch mode: lay one screen flat so finger taps reach the player inside it ---------- */
+/* ---------- touch mode: move panel into a flat 2D overlay so finger taps reach the iframe ---------- */
 let flatO = null, flatSaved = null;
 function flatOn(o){
   if (flatO) flatOff();
   flatO = o; o.element.hidden = false; hideRing(); toggleMenu(false);
-  const camEl = css.domElement.firstChild.firstChild, el = o.element;
-  flatSaved = {camT: camEl.style.transform, camS: camEl.style.transformStyle, elT: el.style.transform};
-  camEl.style.transform = 'none'; camEl.style.transformStyle = 'flat';
+  const el = o.element;
+  flatSaved = {parent: el.parentNode, pos: el.style.position, elT: el.style.transform};
   for (const p of panels) if (p !== o) p.element.style.visibility = 'hidden';
   $('#gl').style.visibility = 'hidden';
-  const w = el.offsetWidth, h = el.offsetHeight, k = Math.min(W * .96 / w, (H - 220) / h);
-  el.style.transform = `translate(${W / 2 - w / 2}px, ${H / 2 - h / 2 + 20}px) scale(${k})`;
+  el.classList.add('flat');
+  $('#flatLayer').appendChild(el);
+  $('#flatLayer').hidden = false;
   $('#flatBar').hidden = false;
 }
 function flatOff(){
   if (!flatO) return;
-  const camEl = css.domElement.firstChild.firstChild, el = flatO.element;
-  camEl.style.transform = flatSaved.camT; camEl.style.transformStyle = flatSaved.camS || 'preserve-3d'; el.style.transform = flatSaved.elT;
+  const el = flatO.element;
+  el.classList.remove('flat');
+  el.style.position = flatSaved.pos;
+  el.style.transform = flatSaved.elT;
+  if (flatSaved.parent) flatSaved.parent.appendChild(el);
+  $('#flatLayer').hidden = true;
   for (const p of panels) p.element.style.visibility = '';
   $('#gl').style.visibility = '';
   flatO.position.x += .01;   // make the 3D renderer redraw this screen
