@@ -178,7 +178,7 @@ const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(devicePixelRatio || 1, 1.5);
+const DPR = Math.min(devicePixelRatio || 1, 1.25);
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
@@ -189,7 +189,7 @@ const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: DP
 gl.setPixelRatio(DPR); gl.setClearColor(0x000000, 0);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
-let cssDirty = true, envDirty = true, fxClean = true, hxClean = true, glClean = true;
+let cssDirty = true, envDirty = true, fxClean = true, hxClean = true, glClean = true, layoutDirty = true;
 const lastCamQ = new THREE.Quaternion(), panels = [];
 function resize(){
   W = innerWidth; H = innerHeight;
@@ -199,21 +199,27 @@ function resize(){
   for (const x of [hx, ex, fx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (const o of panels) o.element._hw = 0;
   cssDirty = envDirty = true; fxClean = hxClean = glClean = false;
+  hc.style.display = fxc.style.display = gl.domElement.style.display = '';
 }
 addEventListener('resize', resize); resize();
 const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 
 /* ---------- phone motion -> camera direction ---------- */
-let ori = null, motionOK = false;
+let ori = null, motionOK = false, camMoving = false;
 const qT = new THREE.Quaternion(), qz = new THREE.Quaternion(), E = new THREE.Euler();
 const q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), Z = new THREE.Vector3(0, 0, 1);
 addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
-function updCam(){
+function updCam(dt){
   if (ori){
     const d = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d;
     E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ');
     qT.setFromEuler(E); qT.multiply(q1); qT.multiply(qz.setFromAxisAngle(Z, -so));
-    if (camera.quaternion.angleTo(qT) > 0.004){ camera.quaternion.slerp(qT, 0.4); cssDirty = envDirty = true; }
+    const ang = camera.quaternion.angleTo(qT);
+    if (ang > (camMoving ? 0.0025 : 0.011)){
+      camMoving = true;
+      camera.quaternion.slerp(qT, 1 - Math.exp(-14 * dt));
+      cssDirty = envDirty = true;
+    } else camMoving = false;
   }
   camera.updateMatrixWorld();
 }
@@ -368,7 +374,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 5000);
 
-function place(o, dir, dist){ o.position.copy(dir).normalize().multiplyScalar(dist); o.lookAt(0, 0, 0); cssDirty = true; }
+function place(o, dir, dist){ o.position.copy(dir).normalize().multiplyScalar(dist); o.lookAt(0, 0, 0); cssDirty = layoutDirty = true; }
 function layout(){
   const f = flatFwd();
   place(vid, fwd(), vid.userData.dist);
@@ -592,9 +598,10 @@ function endGame(){
 }
 function drawFx(dt){
   if (!strokes.length && !parts.length){
-    if (!fxClean){ fx.clearRect(0, 0, W, H); fxClean = true; }
+    if (!fxClean){ fx.clearRect(0, 0, W, H); fxClean = true; fxc.style.display = 'none'; }
     return;
   }
+  if (fxClean) fxc.style.display = '';
   fxClean = false;
   fx.clearRect(0, 0, W, H);
   fx.lineCap = fx.lineJoin = 'round';
@@ -818,16 +825,16 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
-  if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
+  if (flatO || handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
   lastT = cam.currentTime;
   const vw = cam.videoWidth, vh = cam.videoHeight; if (!vw || !vh) return;
-  const dw = Math.min(320, vw), dh = Math.max(1, Math.round(vh * dw / vw));
+  const dw = Math.min(256, vw), dh = Math.max(1, Math.round(vh * dw / vw));
   if (detC.width !== dw || detC.height !== dh){ detC.width = dw; detC.height = dh; }
   detX.drawImage(cam, 0, 0, dw, dh);
   const t0 = performance.now(), ts = Math.max(Math.round(now), prevTs + 1); prevTs = ts;
   try { res = hl.detectForVideo(detC, ts); tFrames++; } catch {}
   const took = performance.now() - t0;
-  nextTrackAt = now + Math.max(33, Math.min(200, took * 1.45));
+  nextTrackAt = now + Math.max(40, Math.min(220, took * 1.8));
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -878,6 +885,14 @@ function pinchEnd(){
 /* left/right hands (labels checked on iPhone back camera).
    handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
+let aimEl = null;
+function setAim(o){
+  const el = o ? o.element : null;
+  if (el === aimEl) return;
+  if (aimEl) aimEl.classList.remove('aim');
+  aimEl = el;
+  if (aimEl) aimEl.classList.add('aim');
+}
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
   hx.fillStyle = 'rgba(210,220,255,.18)'; hx.fill();
@@ -885,7 +900,9 @@ function drawHand(P, size){
   hx.strokeStyle = 'rgba(210,220,255,.3)'; hx.lineWidth = size * .2;
   hx.beginPath(); for (const [a, b] of BONES){ hx.moveTo(...P[a]); hx.lineTo(...P[b]); } hx.stroke();
   hx.strokeStyle = 'rgba(255,255,255,.85)'; hx.lineWidth = 1.6; hx.stroke();
-  hx.fillStyle = '#fff'; for (const p of P){ hx.beginPath(); hx.arc(p[0], p[1], 2.6, 0, 7); hx.fill(); }
+  hx.fillStyle = '#fff'; hx.beginPath();
+  for (const p of P){ hx.moveTo(p[0] + 2.6, p[1]); hx.arc(p[0], p[1], 2.6, 0, 7); }
+  hx.fill();
   if (P.side && P.side !== '?'){
     const x = P[0][0], y = P[0][1] + 26;
     hx.fillStyle = P.side === 'R' ? '#5ee0ff' : '#ff4f9a'; hx.beginPath(); hx.arc(x, y, 14, 0, 7); hx.fill();
@@ -894,19 +911,19 @@ function drawHand(P, size){
 }
 function handle(dt){
   const hd = (res && (res.handednesses || res.handedness)) || [];
-  const hands = ((res && res.landmarks) || []).map((lm, i) => {
+  const hands = flatO ? [] : ((res && res.landmarks) || []).map((lm, i) => {
     const P = lm.map(toScr), n = hd[i] && hd[i][0] && hd[i][0].categoryName;
     P.side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?'; return P;
   });
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
-    if (!hxClean){ hx.clearRect(0, 0, W, H); hxClean = true; }
-    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    if (!hxClean){ hx.clearRect(0, 0, W, H); hxClean = true; hc.style.display = 'none'; }
+    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); setAim(null); sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
-    for (const o of panels) o.element.classList.remove('aim');
     return [];
   }
+  if (hxClean) hc.style.display = '';
   hxClean = false;
   hx.clearRect(0, 0, W, H);
   if (showSkel) hands.forEach(P => drawHand(P, dist(P[0], P[9])));
@@ -917,7 +934,7 @@ function handle(dt){
   // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
   if (!cur.on){ cur.x = tx; cur.y = ty; cur.on = true; }
-  const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
+  const k = 1 - Math.exp(-(pinching ? 14 : 18) * dt); cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
 
   // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
@@ -938,7 +955,7 @@ function handle(dt){
   }
   if (!pinching) setHover(pick(cur.x, cur.y));
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
-  for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
+  setAim((drag && drag.o) || over || null);
 
   // point-and-hold to click
   if (pointing && !pinching && hoverEl && hoverEl !== dwellDone){
@@ -999,6 +1016,7 @@ function saveLayout(){
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
     L.strokes = !keepDraw ? [] : strokes.slice(-80).map(s => s.panel ? {c: s.c, on: keyOf(s.panel), pts: s.pts.map(v => v.toArray().map(n => Math.round(n)))} : {c: s.c, pts: s.pts.map(rel)});
     localStorage.setItem(LKEY, JSON.stringify(L));
+    layoutDirty = false;
   } catch {}
 }
 function restoreLayout(){
@@ -1088,14 +1106,16 @@ let prev = performance.now();
 function loop(now){
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   frames++;
-  updCam(); track(now);
+  updCam(dt); track(now);
   const tips = handle(dt);
   if (touchTip) tips.push(touchTip);
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
-  if (objects.length || balloons.length){ gl.render(glScene, camera); glClean = false; }
-  else if (!glClean){ gl.clear(); glClean = true; }
+  if (objects.length || balloons.length){
+    if (glClean) gl.domElement.style.display = '';
+    gl.render(glScene, camera); glClean = false;
+  } else if (!glClean){ gl.clear(); glClean = true; gl.domElement.style.display = 'none'; }
   if (!flatO && (cssDirty || camera.quaternion.angleTo(lastCamQ) > 0.0004)){
     css.render(scene, camera); lastCamQ.copy(camera.quaternion); cssDirty = false;
   }
@@ -1134,7 +1154,7 @@ $('#go').addEventListener('click', async () => {
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   layout(); requestAnimationFrame(loop);
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
-  setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
+  setTimeout(() => { restoreLayout(); setInterval(() => { if (layoutDirty) saveLayout(); }, 3000); }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
 });
 }
