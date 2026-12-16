@@ -1094,7 +1094,7 @@ document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
 
 /* ---------- hand tracking ---------- */
-let hl = null, res = null, resVer = 0, lastResVer = -1, cachedHands = [], lastT = -1, frames = 0, fps = 0, tFrames = 0, tFps = 0, fpsT = performance.now();
+let hl = null, res = null, resVer = 0, lastResVer = -1, cachedHands = [], dispHands = [], lastT = -1, frames = 0, fps = 0, tFrames = 0, tFps = 0, fpsT = performance.now();
 let nextTrackAt = 0, prevTs = 0, fastHands = isMob;
 if (fastHands) $('#bFastH').textContent = 'Hands: 1 (fast)';
 const detC = document.createElement('canvas'), detX = detC.getContext('2d', {alpha: false});
@@ -1119,13 +1119,13 @@ function track(now){
   if (flatO || handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
   lastT = cam.currentTime;
   const vw = cam.videoWidth, vh = cam.videoHeight; if (!vw || !vh) return;
-  const dw = Math.min(192, vw), dh = Math.max(1, Math.round(vh * dw / vw));
+  const dw = Math.min(160, vw), dh = Math.max(1, Math.round(vh * dw / vw));
   if (detC.width !== dw || detC.height !== dh){ detC.width = dw; detC.height = dh; }
   detX.drawImage(cam, 0, 0, dw, dh);
   const t0 = performance.now(), ts = Math.max(Math.round(now), prevTs + 1); prevTs = ts;
   try { res = hl.detectForVideo(detC, ts); resVer++; tFrames++; } catch {}
   const took = performance.now() - t0;
-  nextTrackAt = now + Math.max(45, Math.min(250, took * 2));
+  nextTrackAt = now + Math.max(16, Math.min(75, took * 0.4));
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -1208,6 +1208,25 @@ function drawHand(P, size){
   }
 }
 let lastOverX = -999, lastOverY = -999, lastOverEl = null;
+function smoothHands(dt){
+  if (!cachedHands.length){ dispHands.length = 0; return dispHands; }
+  const alpha = 1 - Math.exp(-28 * Math.max(0.001, dt)), maxJump = W * 0.45;
+  for (let i = 0; i < cachedHands.length; i++){
+    const src = cachedHands[i], dst = dispHands[i];
+    if (!dst || dst.length !== src.length || dst.side !== src.side || dist(dst[0], src[0]) > maxJump){
+      const clone = src.map(p => [p[0], p[1]]);
+      clone.side = src.side;
+      dispHands[i] = clone;
+    } else {
+      for (let j = 0; j < src.length; j++){
+        dst[j][0] += (src[j][0] - dst[j][0]) * alpha;
+        dst[j][1] += (src[j][1] - dst[j][1]) * alpha;
+      }
+    }
+  }
+  dispHands.length = cachedHands.length;
+  return dispHands;
+}
 function handle(dt){
   if (flatO) cachedHands = [];
   else if (resVer !== lastResVer){
@@ -1219,7 +1238,7 @@ function handle(dt){
     });
     cachedHands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   }
-  const hands = cachedHands;
+  const hands = smoothHands(dt);
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
     if (!hxClean){ hx.clearRect(0, 0, W, H); hxClean = true; hc.style.display = 'none'; }
