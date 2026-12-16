@@ -74,14 +74,14 @@ button.flash{transform:scale(.93);background:var(--acc);color:#001018}
 .ytSearch{display:flex;gap:8px;margin-bottom:10px}
 .ytSearch input{flex:1;min-width:0;font:15px inherit;color:var(--ink);background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:0 12px;min-height:42px;outline:none}
 .ytSearch button{min-height:42px;padding:0 16px;font-size:14px}
-.ytCats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;touch-action:pan-x}
-.ytCats button{min-height:34px;padding:0 14px;font-size:13px;white-space:nowrap}
-.ytFeed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:360px;overflow-y:auto;padding-right:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.ytCard{display:flex;flex-direction:column;text-align:left;padding:0;min-height:0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:none}
-.ytCard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#111}
-.ytMeta{padding:8px 10px 10px;display:grid;gap:3px}
-.ytMeta strong{font-size:13px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ytMeta span{font-size:11px;color:var(--muted)}
+.ytCats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;touch-action:pan-x}
+.ytCats button{min-height:34px;padding:0 14px;font-size:13px;white-space:nowrap;flex:none}
+.ytFeed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;height:390px;overflow-y:auto;padding-right:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ytCard{display:block;width:100%;height:auto;min-height:0;text-align:left;padding:0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+.ytCard img{width:100%;height:152px;object-fit:cover;display:block;background:#111}
+.ytMeta{padding:9px 10px 11px;display:grid;gap:4px}
+.ytMeta strong{font-size:13px;line-height:1.28;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytMeta span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ytExt{grid-column:1/-1;min-height:54px;border-radius:16px;justify-content:center}
 #ytPop{pointer-events:auto;position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;padding:16px}
 #ytPop[hidden]{display:none}
@@ -332,7 +332,7 @@ const vid = makePanel(`
   <div class="grab"></div>
   <div class="bar">
     <button data-act="closer">Bigger</button><button data-act="farther">Smaller</button><button data-act="ytResume" id="bYtRes" hidden>▶ Resume</button>
-  </div>`, 760, '', 1950);
+  </div>`, 620, '', isMob ? 2100 : 1900);
 const info = makePanel(`
   <h2>Hand controls</h2>
   <p><b>Point</b> your index finger at a button and hold still to click</p>
@@ -1308,7 +1308,9 @@ function restoreLayout(){
   if (!L){ layout(); toast('Tap any video on YouTube Home or open Apps'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
-    o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
+    o.userData.dist = v.d || o.userData.dist;
+    if (k === 'vid' && isMob && o.userData.dist < 1950) o.userData.dist = 2100;
+    o.position.copy(abs(v.p)).normalize().multiplyScalar(o.userData.dist); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
   }
   $('#bWx').textContent = wx.element.hidden ? 'Show weather' : 'Hide weather';
   if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
