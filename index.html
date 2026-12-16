@@ -97,6 +97,20 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
 #toast{z-index:5;position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
+#jarvisHud{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#jarvisHud[hidden]{display:none}
+.jc{position:absolute;width:36px;height:36px;border:2px solid rgba(94,224,255,.55)}
+.jc.tl{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.jc.tr{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.jc.bl{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.jc.br{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+#jTel{position:absolute;top:max(14px,env(safe-area-inset-top));right:18px;font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:rgba(94,224,255,.92);background:rgba(5,14,24,.55);border:1px solid rgba(94,224,255,.28);border-radius:999px;padding:6px 12px;text-transform:uppercase}
+.jRet{position:absolute;left:50%;top:50%;width:146px;height:146px;margin:-73px 0 0 -73px;opacity:.48}
+.jRing{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(94,224,255,.7);animation:jSpin 18s linear infinite;will-change:transform}
+.jRing2{position:absolute;inset:20px;border-radius:50%;border:1px solid rgba(94,224,255,.45);border-top-color:transparent;border-bottom-color:transparent;animation:jSpin 9s linear reverse infinite;will-change:transform}
+.jDot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--acc)}
+@keyframes jSpin{to{transform:rotate(360deg)}}
+body.iron .panel{border-color:rgba(94,224,255,.35)}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
 #start .card{max-width:440px;text-align:left}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
@@ -117,6 +131,11 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <canvas id="hands"></canvas>
 
 <div id="hud">
+  <div id="jarvisHud" hidden>
+    <i class="jc tl"></i><i class="jc tr"></i><i class="jc bl"></i><i class="jc br"></i>
+    <div id="jTel">MARK VII · NORMAL · READY</div>
+    <div class="jRet"><div class="jRing"></div><div class="jRing2"></div><div class="jDot"></div></div>
+  </div>
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
@@ -137,6 +156,9 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <h3>Iron Man HUD &amp; Camera Filters</h3>
+    <div class="row"><button data-act="ironHud" id="bIron">🦾 Iron Man HUD: Off</button><button data-act="handGlow" id="bGlow">✨ Hand Glow: Off</button><button data-act="holoWire" id="bWire">🧊 Wireframe: Off</button></div>
+    <div class="row" id="fRow"><button data-act="camF" data-f="normal" class="sel">Normal</button><button data-act="camF" data-f="cyber">Cyber</button><button data-act="camF" data-f="thermal">Thermal</button><button data-act="camF" data-f="neon">Neon</button><button data-act="camF" data-f="night">Night</button><button data-act="camF" data-f="mono">Mono</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -507,16 +529,32 @@ const MAKERS = [
     g.add(new THREE.Mesh(new THREE.TorusGeometry(90, 45, 32, 64), std(0xc98a4b, {roughness: .8})));
     const icing = new THREE.Mesh(new THREE.TorusGeometry(90, 47, 32, 64, Math.PI * 2), std(0xff7eb8, {roughness: .4}));
     icing.scale.z = .55; icing.position.z = 14; g.add(icing); return g;
+  }],
+  ['Arc Reactor', () => {
+    const g = new THREE.Group(), glow = new THREE.MeshBasicMaterial({color: 0x5ee0ff});
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(110, 14, 16, 48), std(0x8aa0b8, {metalness: .85, roughness: .2})));
+    const core = new THREE.Mesh(new THREE.TorusGeometry(68, 9, 12, 36), glow.clone());
+    g.add(core);
+    g.add(new THREE.Mesh(new THREE.CircleGeometry(38, 32), new THREE.MeshBasicMaterial({color: 0xc8f6ff, side: THREE.DoubleSide})));
+    const outer = new THREE.Group();
+    for (let i = 0; i < 10; i++){
+      const coil = new THREE.Mesh(new THREE.BoxGeometry(16, 26, 20), std(0xd8a84a, {metalness: .7, roughness: .25}));
+      const a = i * Math.PI * 2 / 10; coil.position.set(Math.cos(a) * 110, Math.sin(a) * 110, 0); coil.rotation.z = a;
+      outer.add(coil);
+    }
+    g.add(outer); g.userData.core = core; g.userData.outer = outer; return g;
   }]
 ];
-let nextObj = 0;
+let nextObj = 5, holoWire = false;
+function applyWire(g){ g.traverse(c => { if (c.material) c.material.wireframe = holoWire; }); }
 function addObject(kind){
   const k = kind === undefined ? nextObj++ % MAKERS.length : kind, [name, make] = MAKERS[k];
   const g = make(); g.userData.isRoot = true; g.userData.spin = true; g.userData.kind = k;
+  if (holoWire) applyWire(g);
   if (kind !== undefined){ glScene.add(g); objects.push(g); return g; }
   const n = objects.length, dir = fwd().applyAxisAngle(UP, ((n % 3) - 1) * .12);
   g.position.copy(dir.normalize()).multiplyScalar(850); g.scale.setScalar(.7); g.rotation.set(.3, 0, 0);
-  glScene.add(g); objects.push(g); toast(`${name} added. Pinch + hold to spin it`);
+  glScene.add(g); objects.push(g); layoutDirty = true; toast(`${name} added. Pinch + hold to spin it`);
 }
 const ray = new THREE.Raycaster();
 function objAt(x, y){
@@ -530,6 +568,8 @@ function animObjects(dt, t){
     if (o.userData.spin) o.rotation.y += dt * .5;
     const m = o.userData.moon; if (m) m.position.set(Math.cos(t * .8) * 260, Math.sin(t * .8) * 40, Math.sin(t * .8) * 260);
     const f = o.userData.flame; if (f) f.scale.y = .8 + Math.sin(t * 30) * .2;
+    const c = o.userData.core; if (c) c.rotation.z = t * 1.4;
+    const ou = o.userData.outer; if (ou) ou.rotation.z = -t * .7;
   }
 }
 
@@ -637,19 +677,61 @@ const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
+  ['HUD', '🦾', '#0ea5e9', 'ironHud'], ['Filter', '🎭', '#00bcd4', 'nextFilter'],
   ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
   ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
-  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 152;
+  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 166;
   return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
 }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;background:rgba(0,0,0,.55)">✕<span>Close</span></button>`;
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 function showRing(x, y){ ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1); ringEl.innerHTML = ringEl.innerHTML; }
 function hideRing(){ ringOn = false; ringEl.hidden = true; }
+const CAM_FILTERS = [
+  {id: 'normal', name: 'Normal', css: 'none'},
+  {id: 'cyber', name: 'Cyber', css: 'contrast(1.22) saturate(1.55) hue-rotate(175deg) brightness(.95)'},
+  {id: 'thermal', name: 'Thermal', css: 'contrast(1.5) saturate(2.2) hue-rotate(195deg) invert(.88)'},
+  {id: 'neon', name: 'Neon', css: 'contrast(1.45) saturate(2.3) brightness(1.05)'},
+  {id: 'night', name: 'Night', css: 'brightness(1.35) contrast(1.25) sepia(.85) hue-rotate(75deg) saturate(1.4)'},
+  {id: 'mono', name: 'Mono', css: 'grayscale(1) contrast(1.35) brightness(.95)'}
+];
+let camFilter = 'normal', ironHud = false, handGlow = false;
+function setFilter(id, quiet){
+  const f = CAM_FILTERS.find(x => x.id === id) || CAM_FILTERS[0];
+  camFilter = f.id; cam.style.filter = f.css;
+  document.querySelectorAll('#fRow [data-act="camF"]').forEach(b => b.classList.toggle('sel', b.dataset.f === f.id));
+  layoutDirty = true;
+  if (!quiet) toast('Filter: ' + f.name);
+}
+function setIronHud(on, quiet){
+  ironHud = !!on;
+  $('#jarvisHud').hidden = !ironHud;
+  document.body.classList.toggle('iron', ironHud);
+  $('#bIron').textContent = '🦾 Iron Man HUD: ' + (ironHud ? 'On' : 'Off');
+  $('#bIron').classList.toggle('sel', ironHud);
+  if (ironHud && !handGlow && !quiet) setHandGlow(true, true);
+  layoutDirty = true;
+  if (!quiet) toast(ironHud ? 'Iron Man HUD online' : 'Iron Man HUD off');
+}
+function setHandGlow(on, quiet){
+  handGlow = !!on;
+  $('#bGlow').textContent = '✨ Hand Glow: ' + (handGlow ? 'On' : 'Off');
+  $('#bGlow').classList.toggle('sel', handGlow);
+  layoutDirty = true;
+  if (!quiet) toast('Hand Glow: ' + (handGlow ? 'On' : 'Off'));
+}
+function setHoloWire(on, quiet){
+  holoWire = !!on;
+  $('#bWire').textContent = '🧊 Wireframe: ' + (holoWire ? 'On' : 'Off');
+  $('#bWire').classList.toggle('sel', holoWire);
+  objects.forEach(applyWire);
+  layoutDirty = true;
+  if (!quiet) toast('Holo Wireframe: ' + (holoWire ? 'On' : 'Off'));
+}
 function ringAt(x, y, k = .35){
-  const R = 185; x = Math.min(Math.max(x, R), W - R); y = Math.min(Math.max(y, R + 40), H - R - 20);
+  const R = 198; x = Math.min(Math.max(x, R), W - R); y = Math.min(Math.max(y, R + 40), H - R - 20);
   ringX += (x - ringX) * k; ringY += (y - ringY) * k; ringEl.style.transform = `translate(${ringX}px,${ringY}px)`;
 }
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
@@ -669,6 +751,11 @@ const acts = {
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
   closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
   room: () => setWorld('room'), space: () => setWorld('space'),
+  ironHud: () => setIronHud(!ironHud),
+  handGlow: () => setHandGlow(!handGlow),
+  holoWire: () => setHoloWire(!holoWire),
+  camF: e => setFilter(e.dataset.f),
+  nextFilter: () => { const i = CAM_FILTERS.findIndex(x => x.id === camFilter); setFilter(CAM_FILTERS[(i + 1) % CAM_FILTERS.length].id); },
   wGo: e => { openWeb(e.dataset.u); },
   wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
   wBack: () => { if (webHist.length > 1){ webHist.pop(); openWeb(webHist[webHist.length - 1], false); } else toast('Nothing to go back to'); },
@@ -897,11 +984,19 @@ function setAim(o){
 }
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
-  hx.fillStyle = 'rgba(210,220,255,.18)'; hx.fill();
+  hx.fillStyle = handGlow ? 'rgba(94,224,255,.16)' : 'rgba(210,220,255,.18)'; hx.fill();
   hx.lineCap = hx.lineJoin = 'round';
-  hx.strokeStyle = 'rgba(210,220,255,.3)'; hx.lineWidth = size * .2;
+  hx.strokeStyle = handGlow ? 'rgba(94,224,255,.34)' : 'rgba(210,220,255,.3)'; hx.lineWidth = size * (handGlow ? .24 : .2);
   hx.beginPath(); for (const [a, b] of BONES){ hx.moveTo(...P[a]); hx.lineTo(...P[b]); } hx.stroke();
-  hx.strokeStyle = 'rgba(255,255,255,.85)'; hx.lineWidth = 1.6; hx.stroke();
+  hx.strokeStyle = handGlow ? '#b8f4ff' : 'rgba(255,255,255,.85)'; hx.lineWidth = handGlow ? 2.2 : 1.6; hx.stroke();
+  if (handGlow){
+    hx.fillStyle = 'rgba(94,224,255,.45)'; hx.beginPath();
+    for (const p of P){ hx.moveTo(p[0] + 4.8, p[1]); hx.arc(p[0], p[1], 4.8, 0, 7); }
+    hx.fill();
+    hx.strokeStyle = 'rgba(94,224,255,.85)'; hx.lineWidth = 1.6;
+    hx.beginPath(); hx.arc(P[9][0], P[9][1], size * .32, 0, 7);
+    hx.moveTo(P[8][0] + 10, P[8][1]); hx.arc(P[8][0], P[8][1], 10, 0, 7); hx.stroke();
+  }
   hx.fillStyle = '#fff'; hx.beginPath();
   for (const p of P){ hx.moveTo(p[0] + 2.6, p[1]); hx.arc(p[0], p[1], 2.6, 0, 7); }
   hx.fill();
@@ -1024,7 +1119,7 @@ const rel = v => v.clone().applyAxisAngle(UP, -homeYaw).toArray().map(n => Math.
 const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
 function saveLayout(){
   try {
-    const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
+    const L = {world, camFilter, ironHud, handGlow, holoWire, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
     for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
@@ -1050,6 +1145,10 @@ function restoreLayout(){
   $('#bKeep').textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
   if (keepDraw) for (const s of L.strokes || []){ if (s.on){ if (NAMED[s.on]) strokes.push({c: s.c, panel: NAMED[s.on], pts: s.pts.map(a => new THREE.Vector3().fromArray(a))}); } else strokes.push({c: s.c, pts: s.pts.map(abs)}); }
   setWorld(L.world === 'space' ? 'space' : 'room');
+  if (L.camFilter) setFilter(L.camFilter, true);
+  if ('ironHud' in L) setIronHud(L.ironHud, true);
+  if ('handGlow' in L) setHandGlow(L.handGlow, true);
+  if ('holoWire' in L) setHoloWire(L.holoWire, true);
   cssDirty = true;
   toast('Welcome back. Layout restored. Pinch Play, then tap 🔊 for sound');
   return true;
@@ -1088,7 +1187,13 @@ const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
-  if (world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
+  if (world === 'room' && cam.videoWidth){
+    const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
+    const cf = CAM_FILTERS.find(f => f.id === camFilter);
+    if (cf && cf.css !== 'none' && 'filter' in x) x.filter = cf.css;
+    x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
+    x.filter = 'none';
+  }
   else { x.drawImage(env, 0, 0, W, H); }
   for (const [k, o] of Object.entries(NAMED)){
     const el = o.element; if (el.hidden) continue;
@@ -1137,6 +1242,11 @@ function loop(now){
     fps = frames; frames = 0; tFps = tFrames; tFrames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
     $('#chipT').textContent = (hl && !handsPaused ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps · AI ${tFps}` : (handsPaused ? 'Hands paused' : 'Hands off') + ` · ${fps} fps`) + (motionOK && ori ? ' · Motion on' : ' · Motion off');
+    if (ironHud){
+      const hdg = Math.round(((yawOf(fwd()) * 180 / Math.PI) % 360 + 360) % 360);
+      const cf = CAM_FILTERS.find(f => f.id === camFilter);
+      $('#jTel').textContent = `MARK VII · HDG ${String(hdg).padStart(3, '0')}° · ${(cf ? cf.name : 'Normal').toUpperCase()} · ${tips.length ? 'LOCKED' : 'SCAN'}`;
+    }
   }
   requestAnimationFrame(loop);
 }

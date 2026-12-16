@@ -26,7 +26,7 @@ Hold your phone in one hand (good lighting helps tracking) and place your other 
 | **Thumb + Index Pinch** | Click buttons, grab & drag floating screens, or spin 3D objects |
 | **Double-Pinch** *(or Double-Tap)* | Pull a floating screen right in front of you, or send it back |
 | **Two-Hand Pinch** | Pull apart or push together to resize/zoom screens and 3D objects |
-| **Open Palm (Hold)** | Summon the 17-app radial **App Ring** launcher around your hand |
+| **Open Palm (Hold)** | Summon the 19-app radial **App Ring** launcher around your hand |
 | **Closed Fist** | Dismiss the App Ring or Settings Menu |
 | **Finger Touch** | Drag screens/objects directly anytime, or pop balloons in **Pop Game** |
 
@@ -41,7 +41,8 @@ Hold your phone in one hand (good lighting helps tracking) and place your other 
 - **Spotify & Live Markets** — Embedded Spotify playlists + TradingView dark market/crypto/forex widgets.
 - **Clock & Live Weather** — Real-time local forecast powered by Open-Meteo and BigDataCloud reverse geocoding (zero API keys).
 - **Room vs. Space Mode** — Switch between live camera passthrough and a procedural 3D starfield & nebula environment.
-- **Interactive 3D Objects** — Spawn and spin WebGL models (Planet with orbiting moon, Rocket with animated flame, Torus Knot, Crystal, Donut).
+- **Iron Man HUD & Camera Filters** — Toggleable Mark VII targeting reticle, corner brackets, live heading telemetry, cyan **Hand Glow** skeleton, **Holo Wireframe** 3D mode, and 6 GPU camera filters (`Normal`, `Cyber`, `Thermal`, `Neon`, `Night`, `Mono`).
+- **Interactive 3D Objects** — Spawn and spin WebGL models (**Arc Reactor**, Planet with orbiting moon, Rocket with animated flame, Torus Knot, Crystal, Donut).
 - **3D Air Draw** — Sketch glowing neon strokes in mid-air (hand size controls depth) or directly onto floating panels, with Free/Line modes, Undo, and optional persistence.
 - **Pop Game** — 60-second AR balloon popper using your tracked fingertips or screen taps, with local high-score saving.
 - **PS5 / Mac Cast (`cast.html`)** — Stream PS Remote Play (or any desktop window) from Chrome on your Mac to your phone over local Wi-Fi via WebRTC + PeerJS using a 4-digit pairing code.
