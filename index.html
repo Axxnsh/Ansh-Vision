@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 12px 28px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel{pointer-events:auto;touch-action:none;background:rgba(16,18,26,.9);border:1.5px solid rgba(255,255,255,.18);border-radius:26px;padding:14px;color:var(--ink);outline:3px solid transparent;outline-offset:4px}
 .panel.flat{position:relative!important;transform:none!important;touch-action:auto;width:min(96vw,760px)!important;max-height:100%;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .panel.flat .scr{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
 .panel.flat .wbox{height:min(52vh,480px)}
@@ -142,7 +142,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
     <h3>Screens</h3>
-    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="fastHand">Hands: 2</button><button data-act="pauseHands" id="bPauseH">Pause hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
+    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="fastHand" id="bFastH">Hands: 2</button><button data-act="pauseHands" id="bPauseH">Pause hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
     <h3>Drawings</h3>
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
@@ -178,7 +178,8 @@ const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(devicePixelRatio || 1, 1.25);
+const isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const DPR = isMob ? 1 : Math.min(devicePixelRatio || 1, 1.25);
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
@@ -692,7 +693,7 @@ const acts = {
   psCode: () => { toggleMenu(true); $('#castCode').focus(); },
   castGo: () => { castConnect($('#castCode').value.trim()); },
   psUnmute: () => { if (!psSound()) toast('Connect to your Mac first'); },
-  gameMode: e => { handsPaused = !handsPaused; if (handsPaused) res = null; e.textContent = handsPaused ? '⚡ Game mode: ON' : '⚡ Game mode'; $('#bPauseH').textContent = handsPaused ? 'Resume hands' : 'Pause hands'; toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
+  gameMode: e => { handsPaused = !handsPaused; if (handsPaused){ res = null; resVer++; } e.textContent = handsPaused ? '⚡ Game mode: ON' : '⚡ Game mode'; $('#bPauseH').textContent = handsPaused ? 'Resume hands' : 'Pause hands'; toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
   psClose: () => { ps.element.hidden = true; cssDirty = true; },
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
   sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
@@ -705,7 +706,7 @@ const acts = {
   stHere: () => { if (!q(stocks, '.stf').src) stockOverview(); front(stocks); },
   stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; cssDirty = true; },
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
-  swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
+  swapLR: () => { swapLR = !swapLR; resVer++; toast('Swapped. Your hands are now labelled the other way'); },
   fastHand: async e => {
     if (!hl || !hl.setOptions) return toast('Hand tracking is still loading');
     fastHands = !fastHands; e.textContent = fastHands ? 'Hands: 1 (fast)' : 'Hands: 2';
@@ -713,7 +714,7 @@ const acts = {
     catch { fastHands = !fastHands; e.textContent = fastHands ? 'Hands: 1 (fast)' : 'Hands: 2'; }
   },
   pauseHands: e => {
-    handsPaused = !handsPaused; if (handsPaused) res = null;
+    handsPaused = !handsPaused; if (handsPaused){ res = null; resVer++; }
     e.textContent = handsPaused ? 'Resume hands' : 'Pause hands';
     const gm = q(ps, '.gmB'); if (gm) gm.textContent = handsPaused ? '⚡ Game mode: ON' : '⚡ Game mode';
     toast(handsPaused ? 'Hand tracking paused (smooth touch mode)' : 'Hand tracking resumed');
@@ -804,8 +805,9 @@ document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
 
 /* ---------- hand tracking ---------- */
-let hl = null, res = null, lastT = -1, frames = 0, fps = 0, tFrames = 0, tFps = 0, fpsT = performance.now();
-let nextTrackAt = 0, prevTs = 0, fastHands = false;
+let hl = null, res = null, resVer = 0, lastResVer = -1, cachedHands = [], lastT = -1, frames = 0, fps = 0, tFrames = 0, tFps = 0, fpsT = performance.now();
+let nextTrackAt = 0, prevTs = 0, fastHands = isMob;
+if (fastHands) $('#bFastH').textContent = 'Hands: 1 (fast)';
 const detC = document.createElement('canvas'), detX = detC.getContext('2d', {alpha: false});
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -819,7 +821,7 @@ async function loadHands(st){
   const {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs');
   const files = await FilesetResolver.forVisionTasks(base + '/wasm');
   const opts = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d},
-    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
+    runningMode: 'VIDEO', numHands: fastHands ? 1 : 2, minHandDetectionConfidence: .55, minTrackingConfidence: .55});
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
@@ -828,13 +830,13 @@ function track(now){
   if (flatO || handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
   lastT = cam.currentTime;
   const vw = cam.videoWidth, vh = cam.videoHeight; if (!vw || !vh) return;
-  const dw = Math.min(256, vw), dh = Math.max(1, Math.round(vh * dw / vw));
+  const dw = Math.min(192, vw), dh = Math.max(1, Math.round(vh * dw / vw));
   if (detC.width !== dw || detC.height !== dh){ detC.width = dw; detC.height = dh; }
   detX.drawImage(cam, 0, 0, dw, dh);
   const t0 = performance.now(), ts = Math.max(Math.round(now), prevTs + 1); prevTs = ts;
-  try { res = hl.detectForVideo(detC, ts); tFrames++; } catch {}
+  try { res = hl.detectForVideo(detC, ts); resVer++; tFrames++; } catch {}
   const took = performance.now() - t0;
-  nextTrackAt = now + Math.max(40, Math.min(220, took * 1.8));
+  nextTrackAt = now + Math.max(45, Math.min(250, took * 2));
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -909,17 +911,23 @@ function drawHand(P, size){
     hx.fillStyle = '#001018'; hx.font = '700 15px -apple-system,system-ui,sans-serif'; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(P.side, x, y + 1);
   }
 }
+let lastOverX = -999, lastOverY = -999, lastOverEl = null;
 function handle(dt){
-  const hd = (res && (res.handednesses || res.handedness)) || [];
-  const hands = flatO ? [] : ((res && res.landmarks) || []).map((lm, i) => {
-    const P = lm.map(toScr), n = hd[i] && hd[i][0] && hd[i][0].categoryName;
-    P.side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?'; return P;
-  });
-  hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
+  if (flatO) cachedHands = [];
+  else if (resVer !== lastResVer){
+    lastResVer = resVer;
+    const hd = (res && (res.handednesses || res.handedness)) || [];
+    cachedHands = ((res && res.landmarks) || []).map((lm, i) => {
+      const P = lm.map(toScr), n = hd[i] && hd[i][0] && hd[i][0].categoryName;
+      P.side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?'; return P;
+    });
+    cachedHands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
+  }
+  const hands = cachedHands;
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
     if (!hxClean){ hx.clearRect(0, 0, W, H); hxClean = true; hc.style.display = 'none'; }
-    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); setAim(null); sides = '';
+    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); setAim(null); lastOverEl = null; sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     return [];
   }
@@ -954,7 +962,13 @@ function handle(dt){
     dragTo(cur.x, cur.y);
   }
   if (!pinching) setHover(pick(cur.x, cur.y));
-  const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
+  let over = null;
+  if (!pinching && mode === 'ui' && !hoverEl){
+    if (cssDirty || Math.hypot(cur.x - lastOverX, cur.y - lastOverY) > 2){
+      lastOverX = cur.x; lastOverY = cur.y; lastOverEl = panelAt(cur.x, cur.y);
+    }
+    over = lastOverEl;
+  }
   setAim((drag && drag.o) || over || null);
 
   // point-and-hold to click
@@ -1143,7 +1157,7 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 960}, height: {ideal: 540}, frameRate: {ideal: 30}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: isMob ? 640 : 960}, height: {ideal: isMob ? 480 : 540}, frameRate: {ideal: 30}}});
     cam.srcObject = s; await cam.play();
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
