@@ -68,6 +68,29 @@ button.flash{transform:scale(.93);background:var(--acc);color:#001018}
 .sheetGrab{width:40px;height:5px;border-radius:999px;background:rgba(255,255,255,.32);margin:2px auto 4px}
 .mSec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:10px 12px;display:grid;gap:8px}
 #menu h3{margin:0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9fa4b5;font-weight:700}
+.ytHdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ytLogo{width:30px;height:22px;border-radius:7px;background:#ff2d20;display:grid;place-items:center;color:#fff;flex:none}
+.ytHdr b{font-size:18px;letter-spacing:-.02em;margin-right:auto}
+.ytSearch{display:flex;gap:8px;margin-bottom:10px}
+.ytSearch input{flex:1;min-width:0;font:15px inherit;color:var(--ink);background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:0 12px;min-height:42px;outline:none}
+.ytSearch button{min-height:42px;padding:0 16px;font-size:14px}
+.ytCats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;touch-action:pan-x}
+.ytCats button{min-height:34px;padding:0 14px;font-size:13px;white-space:nowrap}
+.ytFeed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:360px;overflow-y:auto;padding-right:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ytCard{display:flex;flex-direction:column;text-align:left;padding:0;min-height:0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:none}
+.ytCard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#111}
+.ytMeta{padding:8px 10px 10px;display:grid;gap:3px}
+.ytMeta strong{font-size:13px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytMeta span{font-size:11px;color:var(--muted)}
+.ytExt{grid-column:1/-1;min-height:54px;border-radius:16px;justify-content:center}
+#ytPop{pointer-events:auto;position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;padding:16px}
+#ytPop[hidden]{display:none}
+.ytPopCard{width:min(96vw,760px);background:rgba(24,26,34,.92);border:1px solid rgba(255,255,255,.22);border-radius:28px;padding:14px;display:grid;gap:10px;box-shadow:0 28px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.24)}
+.ytPopTop{display:flex;align-items:center;gap:8px}
+.ytPopTop b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytPopTop a,.ytPopTop button{min-height:38px;padding:0 14px;font-size:13px}
+.ytPopScr{border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.ytPopScr iframe{width:100%;height:100%;border:0;display:block}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden],#flatLayer[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;justify-content:center;background:rgba(36,38,48,.72);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.24);box-shadow:0 10px 28px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.26);min-height:54px;width:54px;padding:0}
 #flatLayer{pointer-events:auto;position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(156px,calc(env(safe-area-inset-bottom) + 146px))}
@@ -189,6 +212,24 @@ body.iron .panel{border-color:rgba(90,200,250,.36)}
   <button id="menuBtn" data-act="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</button>
   <button id="shotBtn" class="hudb" data-act="snap" aria-label="Snapshot" style="left:14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
   <button id="sndBtn" class="hudb" data-act="sound" aria-label="Sound" style="left:78px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+  <div id="ytPop" hidden>
+    <div class="ytPopCard">
+      <div class="ytPopTop">
+        <span class="ytLogo"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <b id="ytPopTitle">YouTube</b>
+        <a id="ytWatchA" class="btn" target="_blank" rel="noopener">YouTube ↗</a>
+        <button data-act="ytClose" aria-label="Close">✕</button>
+      </div>
+      <div class="ytPopScr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      <div class="bar">
+        <button data-act="back">−10s</button>
+        <button data-act="play" class="playB">Pause</button>
+        <button data-act="fwd">+10s</button>
+        <button data-act="mute" class="muteB">Mute</button>
+        <button data-act="ytClose" class="kgo">Done</button>
+      </div>
+    </div>
+  </div>
   <div id="shot" hidden><img id="shotImg" alt="Ansh Vision snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -276,11 +317,21 @@ function makePanel(html, w, cls, dist){
 }
 const q = (o, s) => o.element.querySelector(s);
 const vid = makePanel(`
-  <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="ytHdr">
+    <span class="ytLogo"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+    <b>YouTube</b>
+    <a class="btn" href="https://m.youtube.com" target="_blank" rel="noopener" style="min-height:36px;padding:0 12px;font-size:13px">YT App ↗</a>
+    <button data-act="flat" data-p="vid" style="min-height:36px;padding:0 12px;font-size:13px">👆 Browse</button>
+  </div>
+  <div class="ytSearch">
+    <input id="ytQ" placeholder="Search feed or paste YouTube link" inputmode="search" autocomplete="off" autocapitalize="off">
+    <button data-act="ytGo" class="kgo">Go</button>
+  </div>
+  <div class="ytCats" id="ytCats"></div>
+  <div class="ytFeed" id="ytFeed"></div>
   <div class="grab"></div>
   <div class="bar">
-    <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
-    <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
+    <button data-act="closer">Bigger</button><button data-act="farther">Smaller</button><button data-act="ytResume" id="bYtRes" hidden>▶ Resume</button>
   </div>`, 760, '', 1950);
 const info = makePanel(`
   <h2>Hand controls</h2>
@@ -455,16 +506,80 @@ async function loadWeather(){
   } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
 }
 
-/* ---------- YouTube via the embed's postMessage API ---------- */
-let ytState = -1, ytTime = 0, muted = true;
-const yt = () => q(vid, '.yt');
+/* ---------- YouTube Home feed + Pop-up player ---------- */
+const YT_VIDS = [
+  {id: '4xDzrJKXOOY', title: 'Synthwave Radio — Beats to Chill / Game To', ch: 'Lofi Girl', cat: 'Chill'},
+  {id: 'LXb3EKWsInQ', title: 'Costa Rica in 4K 60fps HDR (Ultra HD)', ch: 'Jacob + Katie Schwarz', cat: '4K & Nature'},
+  {id: 'JGwWNGJdvx8', title: 'Ed Sheeran — Shape of You (Official Video)', ch: 'Ed Sheeran', cat: 'Music'},
+  {id: 'kJQP7kiw5Fk', title: 'Luis Fonsi — Despacito ft. Daddy Yankee', ch: 'LuisFonsiVEVO', cat: 'Music'},
+  {id: '9bZkp7q19f0', title: 'PSY — GANGNAM STYLE (Official M/V)', ch: 'officialpsy', cat: 'Music'},
+  {id: 'fJ9rUzIMcZQ', title: 'Queen — Bohemian Rhapsody (Remastered)', ch: 'Queen Official', cat: 'Music'},
+  {id: 'hTWKbfoikeg', title: 'Nirvana — Smells Like Teen Spirit', ch: 'NirvanaVEVO', cat: 'Music'},
+  {id: '5NPBIwQyPWE', title: 'Avril Lavigne — Complicated', ch: 'AvrilLavigneVEVO', cat: 'Music'},
+  {id: 'YkgkThdzX-8', title: 'John Lennon — Imagine (HD Ultimate Mix)', ch: 'johnlennon', cat: 'Music'},
+  {id: '8Z1eMy2FoX4', title: 'ALIVE | Canada 4K Scenic Flight', ch: "Arc'teryx", cat: '4K & Nature'},
+  {id: 'ysz5S6PUM-U', title: 'Chilled Serenity #5', ch: 'Xquisite', cat: 'Chill'},
+  {id: 'V-_O7nl0Ii0', title: 'Relaxing Ocean Waves', ch: 'John Frye', cat: 'Chill'},
+  {id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K — Blender Short Film', ch: 'Blender', cat: 'Film'},
+  {id: 'tgbNymZ7vqY', title: 'Bohemian Rhapsody | The Muppets', ch: 'The Muppets', cat: 'Film'},
+  {id: 'M7lc1UVf-VE', title: 'YouTube Developers: Embedded Player', ch: 'Google Developers', cat: 'Tech'}
+];
+const YT_SKEY = 'anshvision-yt-saved';
+let ytSaved = []; try { ytSaved = JSON.parse(localStorage.getItem(YT_SKEY) || '[]'); } catch {}
+let ytCat = 'All', ytQuery = '', ytPopOpen = false, ytState = -1, ytTime = 0, muted = false, ytId = '';
+const yt = () => $('#ytPop .yt');
 function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMessage(JSON.stringify({event: 'command', func, args}), '*'); }
-let ytId = '';
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function renderYTFeed(){
+  const cats = ['All', 'Music', 'Chill', '4K & Nature', 'Film', 'Tech', ...(ytSaved.length ? ['Saved'] : [])];
+  if (!cats.includes(ytCat)) ytCat = 'All';
+  q(vid, '#ytCats').innerHTML = cats.map(c => `<button data-act="ytCat" data-c="${c}" class="${c === ytCat ? 'sel' : ''}">${c}</button>`).join('');
+  const all = [...ytSaved, ...YT_VIDS.filter(v => !ytSaved.some(s => s.id === v.id))];
+  const ql = ytQuery.trim().toLowerCase();
+  const list = all.filter(v => (ytCat === 'All' || v.cat === ytCat || (ytCat === 'Saved' && v.saved)) && (!ql || v.title.toLowerCase().includes(ql) || v.ch.toLowerCase().includes(ql)));
+  let html = list.map(v => `<button class="ytCard" data-act="ytPick" data-id="${v.id}"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><div class="ytMeta"><strong>${esc(v.title)}</strong><span>${esc(v.ch)}</span></div></button>`).join('');
+  if (ql) html += `<a class="btn ytExt" href="https://m.youtube.com/results?search_query=${encodeURIComponent(ytQuery.trim())}" target="_blank" rel="noopener">Search "${esc(ytQuery.trim())}" on YouTube ↗</a>`;
+  else if (!list.length) html = `<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px">No videos here yet</div>`;
+  q(vid, '#ytFeed').innerHTML = html;
+  q(vid, '#ytFeed').scrollTop = 0;
+}
+renderYTFeed();
+q(vid, '#ytQ').addEventListener('input', e => { ytQuery = e.target.value; renderYTFeed(); });
+q(vid, '#ytQ').addEventListener('keydown', e => { if (e.key === 'Enter') acts.ytGo(); });
+async function saveYTVideo(id, title, ch){
+  if (YT_VIDS.some(v => v.id === id) || ytSaved.some(v => v.id === id)) return;
+  let item = {id, title: title || `YouTube (${id})`, ch: ch || 'Saved Video', cat: 'Saved', saved: true};
+  ytSaved.unshift(item); ytSaved = ytSaved.slice(0, 16);
+  try { localStorage.setItem(YT_SKEY, JSON.stringify(ytSaved)); } catch {}
+  renderYTFeed();
+  if (!title){
+    try {
+      const d = await (await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)).json();
+      if (d && d.title){ item.title = d.title; item.ch = d.author_name || 'YouTube'; localStorage.setItem(YT_SKEY, JSON.stringify(ytSaved)); renderYTFeed(); if (ytId === id) $('#ytPopTitle').textContent = d.title; }
+    } catch {}
+  }
+}
+function openYTPop(id, title, ch){
+  const v = ytSaved.find(x => x.id === id) || YT_VIDS.find(x => x.id === id);
+  title = title || (v && v.title) || 'YouTube Video';
+  if (flatO) flatOff();
+  hideRing(); toggleMenu(false);
+  ytPopOpen = true; $('#ytPop').hidden = false;
+  $('#ytPopTitle').textContent = title;
+  $('#ytWatchA').href = `https://www.youtube.com/watch?v=${id}`;
+  $('#bYtRes').hidden = false;
+  loadYT(id);
+  saveYTVideo(id, v ? v.title : title === 'YouTube Video' ? '' : title, ch || (v && v.ch));
+}
+function closeYTPop(){
+  ytPopOpen = false; $('#ytPop').hidden = true;
+  yt().src = ''; ytState = -1;
+}
 function loadYT(id){
-  ytId = id; const f = yt(); muted = true; ytState = -1; ytTime = 0;
+  ytId = id; const f = yt(); muted = false; ytState = 1; ytTime = 0;
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
-  f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
-  f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
+  f.onload = () => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
+  f.src = `https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1&playsinline=1&rel=0${origin}`;
   syncBtns();
 }
 addEventListener('message', e => {
@@ -476,7 +591,7 @@ addEventListener('message', e => {
   if ('muted' in i) muted = i.muted;
   syncBtns();
 });
-function syncBtns(){ q(vid, '.playB').textContent = ytState === 1 ? 'Pause' : 'Play'; q(vid, '.muteB').textContent = muted ? 'Sound on' : 'Mute'; }
+function syncBtns(){ $('#ytPop .playB').textContent = ytState === 1 ? 'Pause' : 'Play'; $('#ytPop .muteB').textContent = muted ? 'Sound on' : 'Mute'; }
 function parseId(s){
   s = (s || '').trim();
   const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
@@ -793,13 +908,22 @@ const acts = {
   play: () => {
     if (!yt().contentWindow) return;
     yt().contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
-    const wasPlaying = ytState === 1;
-    ytCmd(wasPlaying ? 'pauseVideo' : 'playVideo');
-    if (!wasPlaying) setTimeout(() => { if (ytState !== 1) toast('Tap 👆 Touch to play/tap inside YouTube'); }, 700);
+    ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo');
   },
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
-  mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
+  mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); },
+  ytCat: e => { ytCat = e.dataset.c; renderYTFeed(); },
+  ytPick: e => { openYTPop(e.dataset.id); },
+  ytGo: () => {
+    const v = q(vid, '#ytQ').value.trim();
+    const id = parseId(v);
+    if (id){ q(vid, '#ytQ').value = ''; ytQuery = ''; openYTPop(id); return; }
+    ytQuery = v; renderYTFeed();
+    if (v && !q(vid, '.ytCard')) toast('Tap "Search on YouTube" below or paste any YT link');
+  },
+  ytResume: () => { if (ytId) openYTPop(ytId); else front(vid); },
+  ytClose: () => closeYTPop(),
   closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
   room: () => setWorld('room'), space: () => setWorld('space'),
   ironHud: () => setIronHud(!ironHud),
@@ -825,7 +949,7 @@ const acts = {
   key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
   kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; cssDirty = true; },
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
-  kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
+  kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); openYTPop(id); },
   ringClose: () => hideRing(),
   psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your Mac, then Menu → PS5 cast'); },
   psCode: () => { toggleMenu(true); $('#castCode').focus(); },
@@ -834,7 +958,7 @@ const acts = {
   gameMode: e => { handsPaused = !handsPaused; if (handsPaused){ res = null; resVer++; } e.textContent = handsPaused ? '⚡ Game mode: ON' : '⚡ Game mode'; $('#bPauseH').textContent = handsPaused ? 'Resume hands' : 'Pause hands'; toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
   psClose: () => { ps.element.hidden = true; cssDirty = true; },
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
-  sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
+  sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); if (ytPopOpen){ ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); return toast('YouTube sound on'); } front(vid); toast('Tap any video to play with sound'); },
   flat: e => { const o = NAMED[e.dataset.p]; if (o) flatOn(o); },
   flatOff: () => flatOff(),
   beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
@@ -860,7 +984,7 @@ const acts = {
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; cssDirty = true; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
-  load: () => { const id = parseId($('#url').value); if (!id) return toast('That does not look like a YouTube link'); loadYT(id); toggleMenu(false); toast('Loaded. Pinch Play, then tap Unmute on the video once for sound'); },
+  load: () => { const id = parseId($('#url').value); if (!id) return toast('That does not look like a YouTube link'); toggleMenu(false); openYTPop(id); },
   draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
   game: () => startGame(),
   obj: () => { addObject(); toggleMenu(false); },
@@ -933,7 +1057,7 @@ function twoHandScale(span){
 let touchDrag = false;
 document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
 document.addEventListener('pointerdown', e => {
-  if (flatO || e.target.closest('[data-act],input,iframe,#menu,.tbar,#flatLayer')) return;
+  if (flatO || ytPopOpen || e.target.closest('[data-act],input,iframe,#menu,.tbar,#flatLayer,#ytPop,.ytFeed,.ytCats')) return;
   const p = e.target.closest('.panel');
   if (p) startDrag('panel', p._obj, e.clientX, e.clientY);
   else { const o = objAt(e.clientX, e.clientY); if (!o) return; startDrag('obj', o, e.clientX, e.clientY); }
@@ -965,7 +1089,7 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
-  if (flatO || handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
+  if (flatO || ytPopOpen || handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT || now < nextTrackAt) return;
   lastT = cam.currentTime;
   const vw = cam.videoWidth, vh = cam.videoHeight; if (!vw || !vh) return;
   const dw = Math.min(192, vw), dh = Math.max(1, Math.round(vh * dw / vw));
@@ -1015,11 +1139,10 @@ function pinchStart(size){
   if (o){ startDrag('obj', o, cur.x, cur.y); return; }
   const p = panelAt(cur.x, cur.y), now = performance.now();
   if (p && lastPinch.o === p && now - lastPinch.t < 450){ clearTimeout(playTimer); lastPinch = {o: null, t: 0}; focusToggle(p); return; }
-  if (p){ pend = {o: p, x: cur.x, y: cur.y, t: now, video: p === vid}; lastPinch = {o: p, t: now}; }
+  if (p){ pend = {o: p, x: cur.x, y: cur.y, t: now}; lastPinch = {o: p, t: now}; }
 }
 function pinchEnd(){
   pinching = false;
-  if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
 }
 /* left/right hands (labels checked on iPhone back camera).
@@ -1059,7 +1182,7 @@ function drawHand(P, size){
 }
 let lastOverX = -999, lastOverY = -999, lastOverEl = null;
 function handle(dt){
-  if (flatO) cachedHands = [];
+  if (flatO || ytPopOpen) cachedHands = [];
   else if (resVer !== lastResVer){
     lastResVer = resVer;
     const hd = (res && (res.handednesses || res.handedness)) || [];
@@ -1182,7 +1305,7 @@ function saveLayout(){
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
   let L = null; try { L = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch {}
-  if (!L){ layout(); toast('Pinch Play to start, then tap 🔊 (bottom left) for sound'); return false; }
+  if (!L){ layout(); toast('Tap any video on YouTube Home or open Apps'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
     o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
@@ -1191,7 +1314,6 @@ function restoreLayout(){
   if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
   if (L.st && !/NSE|BSE/.test(L.st)) q(stocks, '.stf').src = L.st;
   if (!sp.element.hidden) spInit();
-  if (L.yt && L.yt !== ytId) loadYT(L.yt);
   for (const d of L.objs || []){ const g = addObject(d.k); g.position.copy(abs(d.p)); g.scale.setScalar(d.s || .7); g.rotation.set(d.r[0], d.r[1], 0); }
   $('#bKeep').textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
   if (keepDraw) for (const s of L.strokes || []){ if (s.on){ if (NAMED[s.on]) strokes.push({c: s.c, panel: NAMED[s.on], pts: s.pts.map(a => new THREE.Vector3().fromArray(a))}); } else strokes.push({c: s.c, pts: s.pts.map(abs)}); }
@@ -1201,7 +1323,7 @@ function restoreLayout(){
   if ('handGlow' in L) setHandGlow(L.handGlow, true);
   if ('holoWire' in L) setHoloWire(L.holoWire, true);
   cssDirty = true;
-  toast('Welcome back. Layout restored. Pinch Play, then tap 🔊 for sound');
+  toast('Welcome back. Layout restored');
   return true;
 }
 
@@ -1286,7 +1408,7 @@ function loop(now){
     if (glClean) gl.domElement.style.display = '';
     gl.render(glScene, camera); glClean = false;
   } else if (!glClean){ gl.clear(); glClean = true; gl.domElement.style.display = 'none'; }
-  if (!flatO && (cssDirty || camera.quaternion.angleTo(lastCamQ) > 0.0004)){
+  if (!flatO && !ytPopOpen && (cssDirty || camera.quaternion.angleTo(lastCamQ) > 0.0004)){
     css.render(scene, camera); lastCamQ.copy(camera.quaternion); cssDirty = false;
   }
   if (now - fpsT > 1000){
@@ -1326,7 +1448,7 @@ $('#go').addEventListener('click', async () => {
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
-  loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+  loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   layout(); requestAnimationFrame(loop);
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
   setTimeout(() => { restoreLayout(); setInterval(() => { if (layoutDirty) saveLayout(); }, 3000); }, 450);
